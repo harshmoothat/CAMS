@@ -112,7 +112,7 @@ if __name__ == '__main__':
         best_loss = 1e10 # 设置最好的损失1e10
         if opt.resume_path: # 如果恢复路径
             print('loading checkpoint {}'.format(opt.resume_path)) # 打印加载检查点的信息
-            checkpoint = torch.load(opt.resume_path) # 加载检查点
+            checkpoint = torch.load(opt.resume_path, weights_only=False) # 加载检查点  # [CHANGED] needed for PyTorch >= 2.6
             assert opt.arch == checkpoint['arch'] #
             best_prec1 = checkpoint['best_prec1']
             opt.begin_epoch = checkpoint['epoch']
@@ -165,7 +165,7 @@ if __name__ == '__main__':
             test_data = get_test_set(opt, spatial_transform=video_transform) # 获取测试集
         
             #load best model
-            best_state = torch.load('%s/%s_best' % (opt.result_path, opt.store_name)+str(fold)+'.pth') # 加载当前最佳模型
+            best_state = torch.load('%s/%s_best' % (opt.result_path, opt.store_name)+str(fold)+'.pth', weights_only=False) # 加载当前最佳模型  # [CHANGED] needed for PyTorch >= 2.6
             model.load_state_dict(best_state['state_dict']) # 加载最好的模型参数
         
             test_loader = torch.utils.data.DataLoader( # 创建一个数据加载器
