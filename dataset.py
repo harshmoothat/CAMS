@@ -1,38 +1,20 @@
-from datasets.ravdess import RAVDESS
+# [CHANGED] Only the precomputed-embedding dataset (scenes.csv) is used; RAVDESS code removed.
+from scenes_embeddings import SceneEmbeddings
+
+
+def get_scenes_set(opt, split):
+    return SceneEmbeddings(opt.csv_path, split, root=opt.embed_root, audio_dim=opt.audio_dim,
+                           video_dim=opt.video_dim, n_frames=opt.sample_duration, audio_len=opt.audio_len)
+
 
 def get_training_set(opt, spatial_transform=None, audio_transform=None):
-    assert opt.dataset in ['RAVDESS'], print('Unsupported dataset: {}'.format(opt.dataset))
-
-    if opt.dataset == 'RAVDESS':
-        training_data = RAVDESS(
-            opt.annotation_path,
-            'training',
-            spatial_transform=spatial_transform, data_type='audiovisual', audio_transform=audio_transform)
-    return training_data
+    return get_scenes_set(opt, opt.train_split)
 
 
 def get_validation_set(opt, spatial_transform=None, audio_transform=None):
-    assert opt.dataset in ['RAVDESS'], print('Unsupported dataset: {}'.format(opt.dataset))
-
-    if opt.dataset == 'RAVDESS':
-        validation_data = RAVDESS(
-            opt.annotation_path,
-            'validation',
-            spatial_transform=spatial_transform, data_type = 'audiovisual', audio_transform=audio_transform)
-    return validation_data
+    return get_scenes_set(opt, opt.val_split)
 
 
 def get_test_set(opt, spatial_transform=None, audio_transform=None):
-    assert opt.dataset in ['RAVDESS'], print('Unsupported dataset: {}'.format(opt.dataset))
     assert opt.test_subset in ['val', 'test']
-
-    if opt.test_subset == 'val':
-        subset = 'validation'
-    elif opt.test_subset == 'test':
-        subset = 'testing'
-    if opt.dataset == 'RAVDESS':
-        test_data = RAVDESS(
-            opt.annotation_path,
-            subset,
-            spatial_transform=spatial_transform, data_type='audiovisual',audio_transform=audio_transform)
-    return test_data
+    return get_scenes_set(opt, opt.val_split if opt.test_subset == 'val' else opt.test_split)
